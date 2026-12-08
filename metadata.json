@@ -1,0 +1,6 @@
+{
+  "name": "Hôpital de District de Biyem-Assi (HDBA)",
+  "description": "Site officiel d'orientation, services médicaux, urgences 24h/24 et parcours patient de l'Hôpital de District de Biyem-Assi, Yaoundé VI, Cameroun.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

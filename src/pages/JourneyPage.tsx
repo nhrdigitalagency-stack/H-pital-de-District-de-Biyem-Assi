@@ -1,0 +1,194 @@
+import { useState } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { useTranslation } from 'react-i18next';
+import { AnimatePresence, motion } from 'motion/react';
+import { ChevronDown } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import {
+  HDBA_IMAGES,
+  HDBA_INSTITUTION,
+  PATIENT_JOURNEY_STEPS,
+  PUBLIC_HEALTH_PROGRAMS,
+} from '../data/hdbaData';
+import { MedicalMicroAnim } from '../components/MedicalMicroAnim';
+import { SafeImage } from '../components/SafeImage';
+
+export function JourneyPage() {
+  const { t, i18n } = useTranslation();
+  const isFr = i18n.language !== 'en';
+  const [openFaq, setOpenFaq] = useState<string>('horaires');
+
+  const faqs = [
+    {
+      id: 'horaires',
+      qFr: 'Quels sont les horaires des consultations spécialisées ?',
+      qEn: 'What are the specialist consultation hours?',
+      aFr: HDBA_INSTITUTION.consultationHoursRuleFr,
+      aEn: HDBA_INSTITUTION.consultationHoursRuleEn,
+    },
+    {
+      id: 'urgences-accueil',
+      qFr: 'Comment se déroule la prise en charge en urgence ?',
+      qEn: 'How are emergency arrivals handled?',
+      aFr: 'Le service des urgences est ouvert 24h/24 et 7j/7. En cas de détresse vitale, la stabilisation et les premiers soins médicaux priment immédiatement sur les formalités administratives.',
+      aEn: 'The Emergency Department operates 24/7. In life-threatening situations, medical stabilization takes immediate priority over administrative formalities.',
+    },
+    {
+      id: 'hospitalisation',
+      qFr: 'Comment s’organisent les rondes en hospitalisation ?',
+      qEn: 'How are inpatient ward rounds organized?',
+      aFr: 'Les médecins généralistes affectés à la ronde préparent les dossiers dès 08h00 avec le concours des étudiants en médecine, sous la supervision du médecin spécialiste de garde.',
+      aEn: 'Assigned general practitioners prepare ward round files from 8:00 AM with medical students, under the supervision of the on-call specialist.',
+    },
+    {
+      id: 'tarifs',
+      qFr: 'Où consulter la grille tarifaire officielle ?',
+      qEn: 'Where can I view official public hospital fees?',
+      aFr: 'Les tarifs officiels des actes médicaux et examens sont affichés au guichet de la Caisse publique de l’hôpital.',
+      aEn: 'Official fees for consultations and diagnostics are posted at the hospital’s public Cashier desk.',
+    },
+  ];
+
+  return (
+    <div className="py-8 md:py-14 space-y-12 md:space-y-14">
+      <Helmet>
+        <title>
+          {isFr ? 'Parcours Patient & Infos Pratiques — HDBA Yaoundé' : 'Patient Guide & Practical Info — HDBA'}
+        </title>
+        <meta name="description" content={t('journey.subtitle')} />
+      </Helmet>
+
+      <section className="max-w-[1240px] mx-auto px-3 sm:px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div className="lg:col-span-7 space-y-4 min-w-0">
+          <p className="text-xs md:text-sm font-semibold" style={{ color: 'var(--hdba-primary)' }}>
+            {t('journey.kicker')}
+          </p>
+          <h1 className="type-hero font-display font-semibold">{t('journey.title')}</h1>
+          <p className="text-sm md:text-base leading-relaxed max-w-2xl" style={{ color: 'var(--hdba-muted)' }}>
+            {t('journey.subtitle')}
+          </p>
+        </div>
+        <div className="lg:col-span-5">
+          <div className="aspect-[16/10] rounded-[24px] overflow-hidden hdba-surface">
+            <SafeImage
+              src={HDBA_IMAGES.labDiagnostics}
+              alt={isFr ? 'Laboratoire d’analyses et banque de sang HDBA' : 'HDBA clinical laboratory and blood bank'}
+              className="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Detailed 5 Steps */}
+      <section className="max-w-[1240px] mx-auto px-3 sm:px-4 md:px-8 space-y-5">
+        {PATIENT_JOURNEY_STEPS.map((step) => (
+          <article
+            key={step.id}
+            className="p-5 sm:p-6 md:p-8 rounded-[24px] hdba-surface grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6 items-start"
+          >
+            <div className="md:col-span-4 flex items-center gap-3.5 min-w-0">
+              <span className="font-display text-2xl sm:text-3xl font-semibold tabular-nums shrink-0" style={{ color: 'var(--hdba-primary)' }}>
+                {step.number}
+              </span>
+              <MedicalMicroAnim type={step.animationType} />
+              <div className="min-w-0">
+                <p className="text-xs" style={{ color: 'var(--hdba-muted)' }}>
+                  {isFr ? step.subtitleFr : step.subtitleEn}
+                </p>
+                <h2 className="font-display text-lg sm:text-xl font-semibold">
+                  {isFr ? step.titleFr : step.titleEn}
+                </h2>
+              </div>
+            </div>
+
+            <p className="md:col-span-5 text-sm leading-relaxed" style={{ color: 'var(--hdba-muted)' }}>
+              {isFr ? step.descriptionFr : step.descriptionEn}
+            </p>
+
+            <div className="md:col-span-3 p-4 rounded-[18px] hdba-surface-alt text-xs space-y-1.5 min-w-0">
+              <p className="font-semibold">{t('journey.docsLabel')}</p>
+              <ul className="space-y-1" style={{ color: 'var(--hdba-muted)' }}>
+                {(isFr ? step.documentsFr : step.documentsEn).map((doc) => (
+                  <li key={doc}>· {doc}</li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      {/* Maternal & Public Health */}
+      <section className="max-w-[1240px] mx-auto px-3 sm:px-4 md:px-8 space-y-6">
+        <h2 className="type-h2 font-display font-semibold">{t('publicHealth.title')}</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {PUBLIC_HEALTH_PROGRAMS.map((prog) => (
+            <div key={prog.id} className="p-5 sm:p-6 rounded-[24px] hdba-surface flex items-start gap-4 min-w-0">
+              <MedicalMicroAnim type={prog.animationType} />
+              <div className="space-y-1.5 min-w-0">
+                <p className="text-xs font-medium" style={{ color: 'var(--hdba-primary)' }}>
+                  {isFr ? prog.scheduleFr : prog.scheduleEn}
+                </p>
+                <h3 className="font-display text-lg font-semibold">
+                  {isFr ? prog.titleFr : prog.titleEn}
+                </h3>
+                <p className="text-sm leading-relaxed" style={{ color: 'var(--hdba-muted)' }}>
+                  {isFr ? prog.descriptionFr : prog.descriptionEn}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Motion Accordions */}
+      <section className="max-w-[1240px] mx-auto px-3 sm:px-4 md:px-8 space-y-6">
+        <h2 className="type-h2 font-display font-semibold">
+          {isFr ? 'Questions pratiques fréquentes' : 'Frequently asked practical questions'}
+        </h2>
+        <div className="space-y-3">
+          {faqs.map((faq) => {
+            const isOpen = openFaq === faq.id;
+            return (
+              <div key={faq.id} className="rounded-[20px] hdba-surface overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(isOpen ? '' : faq.id)}
+                  aria-expanded={isOpen}
+                  className="w-full px-5 sm:px-6 py-4 flex items-center justify-between gap-4 text-left font-semibold text-sm md:text-base cursor-pointer"
+                >
+                  <span>{isFr ? faq.qFr : faq.qEn}</span>
+                  <ChevronDown className={`w-5 h-5 shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                </button>
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.22 }}
+                      className="overflow-hidden"
+                    >
+                      <div className="px-5 sm:px-6 pb-5 text-sm leading-relaxed" style={{ color: 'var(--hdba-muted)' }}>
+                        {isFr ? faq.aFr : faq.aEn}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="pt-2">
+          <Link
+            to="/contact"
+            className="inline-flex items-center gap-2 px-6 py-3.5 min-h-[44px] rounded-[16px] text-white text-sm font-semibold"
+            style={{ backgroundColor: 'var(--hdba-primary)' }}
+          >
+            {isFr ? 'Planifier votre venue ou nous contacter' : 'Plan your visit or contact us'}
+          </Link>
+        </div>
+      </section>
+    </div>
+  );
+}
