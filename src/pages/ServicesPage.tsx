@@ -13,6 +13,7 @@ import {
 } from '../data/hdbaData';
 import { EcgDivider } from '../components/EcgDivider';
 import { SafeImage } from '../components/SafeImage';
+import { OfficialScansGallery } from '../components/OfficialScansGallery';
 
 export function ServicesPage() {
   const { t, i18n } = useTranslation();
@@ -329,6 +330,8 @@ export function ServicesPage() {
           ))}
         </div>
       </section>
+
+      <OfficialScansGallery />
     </div>
   );
 }

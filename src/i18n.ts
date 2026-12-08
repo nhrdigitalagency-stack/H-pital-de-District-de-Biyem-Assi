@@ -120,6 +120,16 @@ const resources = {
         institutionalNotice:
           'Établissement public de santé au service des populations de Yaoundé VI et des environs.',
       },
+      officialScans: {
+        title: 'Documents et plannings officiels de l’HDBA',
+        subtitle: 'Scans des affiches officielles et plannings de garde de l’hôpital de district de Biyem-Assi.',
+        viewDoc: 'Afficher le document officiel',
+        doc1: 'Programme des médecins cardiologues',
+        doc2: 'Liste des médecins du service d’urgence',
+        doc3: 'Planning superviseur des rondes et week-ends',
+        doc4: 'Programme de consultation des médecins spécialistes',
+        doc5: 'Note de service et en-tête officiel HDBA',
+      },
     },
   },
   en: {
@@ -239,6 +249,16 @@ const resources = {
         rights: 'Biyem-Assi District Hospital (HDBA) — Yaoundé VI, Cameroon.',
         institutionalNotice:
           'Public healthcare institution serving families across Yaoundé VI and neighboring districts.',
+      },
+      officialScans: {
+        title: 'Official HDBA schedules and documents',
+        subtitle: 'Scans of official posted hospital notices and duty rosters at Biyem-Assi District Hospital.',
+        viewDoc: 'View official document',
+        doc1: 'Cardiology doctors schedule',
+        doc2: 'Emergency department roster',
+        doc3: 'Supervisor rounds & weekend planning',
+        doc4: 'Specialist consultation program',
+        doc5: 'HDBA official service notice',
       },
     },
   },
