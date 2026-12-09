@@ -5,7 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, X, ZoomIn } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
   HDBA_IMAGES,
@@ -23,6 +23,7 @@ export function JourneyPage() {
   const { t, i18n } = useTranslation();
   const isFr = i18n.language !== 'en';
   const [openFaq, setOpenFaq] = useState<string>('horaires');
+  const [planZoomOpen, setPlanZoomOpen] = useState(false);
   const pageRef = useRef<HTMLDivElement>(null);
 
   useGSAP(
@@ -97,15 +98,76 @@ export function JourneyPage() {
           </p>
         </div>
         <div className="lg:col-span-5">
-          <TiltCard className="aspect-[16/10] rounded-[24px] overflow-hidden hdba-surface">
-            <SafeImage
-              src={HDBA_IMAGES.receptionDesk}
-              alt={isFr ? 'Accueil, Renseignements et orientation des patients HDBA' : 'HDBA patient reception and orientation desk'}
-              className="w-full h-full object-cover"
-            />
+          <TiltCard className="max-w-sm mx-auto lg:ml-auto rounded-[24px] overflow-hidden hdba-surface group">
+            <button
+              type="button"
+              onClick={() => setPlanZoomOpen(true)}
+              className="relative aspect-[3/4] w-full block cursor-pointer text-left"
+              aria-label={isFr ? 'Agrandir le plan de l’hôpital' : 'Enlarge hospital campus map'}
+            >
+              <SafeImage
+                src={HDBA_IMAGES.campusPlan}
+                alt={isFr ? 'Plan officiel de l’Hôpital de District de Biyem-Assi' : 'Official Biyem-Assi District Hospital campus map'}
+                loading="eager"
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" aria-hidden="true" />
+              <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2 text-white">
+                <span className="text-xs font-semibold">
+                  {isFr ? 'Plan d’orientation HDBA' : 'HDBA Campus Plan'}
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 text-[#0F1F1C] text-[11px] font-semibold">
+                  <ZoomIn className="w-3 h-3 text-[#0E6B5C]" />
+                  {isFr ? 'Agrandir' : 'Zoom'}
+                </span>
+              </div>
+            </button>
           </TiltCard>
         </div>
       </section>
+
+      <AnimatePresence>
+        {planZoomOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm"
+            onClick={() => setPlanZoomOpen(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="relative w-full max-w-2xl rounded-[28px] hdba-surface p-4 sm:p-6 flex flex-col gap-3"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between gap-4">
+                <h2 className="font-display text-lg font-semibold">
+                  {isFr ? 'Plan de l’Hôpital de District de Biyem-Assi' : 'Biyem-Assi District Hospital Plan'}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setPlanZoomOpen(false)}
+                  aria-label={isFr ? 'Fermer' : 'Close'}
+                  className="p-2 rounded-[12px] hdba-surface-alt cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <div className="aspect-[3/4] max-h-[75vh] w-full rounded-[20px] overflow-hidden bg-black/10">
+                <img
+                  src={HDBA_IMAGES.campusPlan}
+                  alt={isFr ? 'Plan officiel de l’Hôpital de District de Biyem-Assi' : 'Official Biyem-Assi District Hospital campus map'}
+                  className="w-full h-full object-contain"
+                />
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Detailed 5 Steps */}
       <section data-reveal-group className="max-w-[1240px] mx-auto px-3 sm:px-4 md:px-8 space-y-5">

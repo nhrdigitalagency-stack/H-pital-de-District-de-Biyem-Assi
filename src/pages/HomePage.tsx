@@ -19,6 +19,8 @@ import {
   Calendar,
   UserRound,
   Sparkles,
+  ZoomIn,
+  X,
 } from 'lucide-react';
 import {
   HDBA_IMAGES,
@@ -52,6 +54,7 @@ export function HomePage() {
   const [showEmergencyList, setShowEmergencyList] = useState(false);
   const [heroSlideIdx, setHeroSlideIdx] = useState(0);
   const [activeJourneyStep, setActiveJourneyStep] = useState(0);
+  const [journeyPlanZoomOpen, setJourneyPlanZoomOpen] = useState(false);
 
   const pageRef = useRef<HTMLDivElement>(null);
   const heroSectionRef = useRef<HTMLElement>(null);
@@ -794,27 +797,66 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 6: PARCOURS PATIENT (HORIZONTAL PINNED SUR DESKTOP + BARRE DE PROGRESSION) */}
-      <section className="py-10 md:py-16">
-        <div ref={journeyWrapperRef} className="max-w-[1240px] mx-auto px-3 sm:px-4 md:px-8 space-y-7 overflow-hidden">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="max-w-2xl space-y-3">
-              <p className="text-xs md:text-sm font-semibold" style={{ color: 'var(--hdba-primary)' }}>
-                {t('journey.kicker')}
-              </p>
-              <h2 className="type-h2 font-display font-semibold">{t('journey.title')}</h2>
-              <p className="text-sm md:text-base leading-relaxed" style={{ color: 'var(--hdba-muted)' }}>
-                {t('journey.subtitle')}
-              </p>
+      {/* SECTION 6: PARCOURS PATIENT (PLAN D'ORIENTATION + HORIZONTAL PINNED SUR DESKTOP) */}
+      <section className="py-10 md:py-16 space-y-8">
+        <div className="max-w-[1240px] mx-auto px-3 sm:px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-7 space-y-3">
+            <p className="text-xs md:text-sm font-semibold" style={{ color: 'var(--hdba-primary)' }}>
+              {t('journey.kicker')}
+            </p>
+            <h2 className="type-h2 font-display font-semibold">{t('journey.title')}</h2>
+            <p className="text-sm md:text-base leading-relaxed max-w-2xl" style={{ color: 'var(--hdba-muted)' }}>
+              {t('journey.subtitle')}
+            </p>
+            <div className="pt-1">
+              <Link
+                to="/parcours"
+                className="inline-flex items-center gap-2 text-sm font-semibold whitespace-nowrap shrink-0 hover:underline"
+                style={{ color: 'var(--hdba-primary)' }}
+              >
+                <span>{t('journey.fullPageCta')}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
-            <Link
-              to="/parcours"
-              className="inline-flex items-center gap-2 text-sm font-semibold whitespace-nowrap shrink-0 hover:underline"
-              style={{ color: 'var(--hdba-primary)' }}
-            >
-              <span>{t('journey.fullPageCta')}</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+          </div>
+
+          <div className="lg:col-span-5">
+            <TiltCard className="max-w-[280px] mx-auto lg:ml-auto rounded-[24px] overflow-hidden hdba-surface group">
+              <button
+                type="button"
+                onClick={() => setJourneyPlanZoomOpen(true)}
+                className="relative aspect-[3/4] w-full block cursor-pointer text-left"
+                aria-label={isFr ? 'Agrandir le plan de l’hôpital' : 'Enlarge hospital campus map'}
+              >
+                <SafeImage
+                  src={HDBA_IMAGES.campusPlan}
+                  alt={isFr ? 'Plan de l’Hôpital de District de Biyem-Assi' : 'Biyem-Assi District Hospital campus map'}
+                  loading="eager"
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" aria-hidden="true" />
+                <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2 text-white">
+                  <span className="text-xs font-semibold">
+                    {isFr ? 'Plan d’orientation sur site' : 'On-site Campus Plan'}
+                  </span>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 text-[#0F1F1C] text-[11px] font-semibold">
+                    <ZoomIn className="w-3 h-3 text-[#0E6B5C]" />
+                    {isFr ? 'Voir' : 'Zoom'}
+                  </span>
+                </div>
+              </button>
+            </TiltCard>
+          </div>
+        </div>
+
+        <div ref={journeyWrapperRef} className="max-w-[1240px] mx-auto px-3 sm:px-4 md:px-8 space-y-6 overflow-hidden">
+          <div className="hidden lg:flex items-center justify-between gap-4">
+            <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--hdba-primary)' }}>
+              {isFr ? 'Étapes du parcours patient (01 – 05)' : 'Patient journey steps (01 – 05)'}
+            </p>
+            <span className="text-xs font-semibold tabular-nums" style={{ color: 'var(--hdba-muted)' }}>
+              {String(activeJourneyStep + 1).padStart(2, '0')} / 05
+            </span>
           </div>
 
           {/* Live Horizontal Progress Bar on Desktop */}
@@ -885,6 +927,49 @@ export function HomePage() {
             })}
           </div>
         </div>
+
+        <AnimatePresence>
+          {journeyPlanZoomOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              role="dialog"
+              aria-modal="true"
+              className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm"
+              onClick={() => setJourneyPlanZoomOpen(false)}
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.94 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                className="relative w-full max-w-2xl rounded-[28px] hdba-surface p-4 sm:p-6 flex flex-col gap-3"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <h3 className="font-display text-lg font-semibold">
+                    {isFr ? 'Plan de l’Hôpital de District de Biyem-Assi' : 'Biyem-Assi District Hospital Plan'}
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setJourneyPlanZoomOpen(false)}
+                    aria-label={isFr ? 'Fermer' : 'Close'}
+                    className="p-2 rounded-[12px] hdba-surface-alt cursor-pointer"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+                <div className="aspect-[3/4] max-h-[75vh] w-full rounded-[20px] overflow-hidden bg-black/10">
+                  <img
+                    src={HDBA_IMAGES.campusPlan}
+                    alt={isFr ? 'Plan de l’Hôpital de District de Biyem-Assi' : 'Biyem-Assi District Hospital campus map'}
+                    className="w-full h-full object-contain"
+                  />
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </section>
 
       <div className="max-w-[1240px] mx-auto px-3 sm:px-4 md:px-8 my-4">
