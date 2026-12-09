@@ -31,6 +31,7 @@ import {
   EMERGENCY_DOCTORS,
   NEWS_ITEMS,
   ServiceCategory,
+  getServiceImage,
 } from '../data/hdbaData';
 import { EcgDivider } from '../components/EcgDivider';
 import { MedicalMicroAnim } from '../components/MedicalMicroAnim';
@@ -43,15 +44,6 @@ import { LiveHospitalTicker } from '../components/LiveHospitalTicker';
 import { HospitalGallery } from '../components/HospitalGallery';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, useGSAP);
-
-const SERVICE_IMAGE_MAP: Record<string, string> = {
-  urgences: HDBA_IMAGES.emergencyBay,
-  cardiologie: HDBA_IMAGES.cardiologyEcho,
-  gynecologie: HDBA_IMAGES.maternalCare,
-  pediatrie: HDBA_IMAGES.maternalOutreach,
-  radiologie: HDBA_IMAGES.courtyardWide,
-  laboratoire: HDBA_IMAGES.receptionDesk,
-};
 
 export function HomePage() {
   const { t, i18n } = useTranslation();
@@ -629,29 +621,33 @@ export function HomePage() {
 
           <div data-reveal-group className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {HISTORY_MILESTONES.map((step) => (
-              <TiltCard key={step.year} className="rounded-[24px] hdba-surface">
+              <TiltCard key={step.year} className="rounded-[24px] hdba-surface overflow-hidden">
                 <article
                   data-reveal-item
-                  className="p-6 h-full flex flex-col justify-between gap-4 min-w-0"
+                  className="h-full flex flex-col justify-between min-w-0 group"
                 >
-                  <div className="space-y-3">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <span
-                        className="font-display text-2xl sm:text-3xl font-semibold tabular-nums"
-                        style={{ color: 'var(--hdba-primary)' }}
-                      >
-                        {step.year}
-                      </span>
-                      <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: 'var(--hdba-sun)' }} />
-                    </div>
-                    <h3 className="font-display text-lg font-semibold">
-                      {isFr ? step.titleFr : step.titleEn}
-                    </h3>
-                    <p className="text-sm leading-relaxed" style={{ color: 'var(--hdba-muted)' }}>
-                      {isFr ? step.descriptionFr : step.descriptionEn}
-                    </p>
+                  <div className="relative h-32 w-full overflow-hidden">
+                    <SafeImage
+                      src={step.image}
+                      alt={isFr ? step.titleFr : step.titleEn}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" aria-hidden="true" />
+                    <span className="absolute bottom-2.5 left-4 font-display text-2xl font-bold tabular-nums text-white">
+                      {step.year}
+                    </span>
                   </div>
-                  <div className="h-1 w-12 rounded-full" style={{ backgroundColor: 'var(--hdba-sun)' }} aria-hidden="true" />
+                  <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                    <div className="space-y-2">
+                      <h3 className="font-display text-lg font-semibold">
+                        {isFr ? step.titleFr : step.titleEn}
+                      </h3>
+                      <p className="text-sm leading-relaxed" style={{ color: 'var(--hdba-muted)' }}>
+                        {isFr ? step.descriptionFr : step.descriptionEn}
+                      </p>
+                    </div>
+                    <div className="h-1 w-12 rounded-full" style={{ backgroundColor: 'var(--hdba-sun)' }} aria-hidden="true" />
+                  </div>
                 </article>
               </TiltCard>
             ))}
@@ -734,7 +730,7 @@ export function HomePage() {
                   : 'md:col-span-3';
 
               const isEmergencyCard = srv.category === 'urgences';
-              const cardImg = SERVICE_IMAGE_MAP[srv.id] || HDBA_IMAGES.courtyardWide;
+              const cardImg = getServiceImage(srv.id, srv.category);
 
               return (
                 <motion.article
@@ -840,41 +836,49 @@ export function HomePage() {
                 <motion.article
                   key={step.id}
                   whileHover={{ y: -4 }}
-                  className="lg:w-[370px] lg:shrink-0 p-6 md:p-7 rounded-[24px] hdba-surface flex flex-col justify-between gap-5 min-w-0 transition-all"
+                  className="lg:w-[370px] lg:shrink-0 rounded-[24px] hdba-surface overflow-hidden flex flex-col justify-between min-w-0 transition-all group"
                   style={{
                     borderColor: isHighlighted ? 'var(--hdba-primary)' : 'var(--hdba-border)',
                   }}
                 >
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <span
-                        className="font-display text-2xl font-semibold tabular-nums"
-                        style={{ color: 'var(--hdba-primary)' }}
-                      >
-                        {step.number}
-                      </span>
-                      <MedicalMicroAnim type={step.animationType} />
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <p className="text-xs font-medium" style={{ color: 'var(--hdba-muted)' }}>
-                        {isFr ? step.subtitleFr : step.subtitleEn}
-                      </p>
-                      <h3 className="font-display text-lg sm:text-xl font-semibold">
-                        {isFr ? step.titleFr : step.titleEn}
-                      </h3>
-                    </div>
-
-                    <p className="text-sm leading-relaxed" style={{ color: 'var(--hdba-muted)' }}>
-                      {isFr ? step.descriptionFr : step.descriptionEn}
-                    </p>
+                  <div className="relative h-36 w-full overflow-hidden">
+                    <SafeImage
+                      src={step.image}
+                      alt={isFr ? step.titleFr : step.titleEn}
+                      loading="eager"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" aria-hidden="true" />
+                    <span className="absolute bottom-2.5 left-4 font-display text-2xl font-bold tabular-nums text-white">
+                      {step.number}
+                    </span>
                   </div>
 
-                  <div className="pt-4 border-t text-xs space-y-1.5" style={{ borderColor: 'var(--hdba-border)' }}>
-                    <p className="font-semibold">{t('journey.docsLabel')}</p>
-                    <p style={{ color: 'var(--hdba-muted)' }}>
-                      {(isFr ? step.documentsFr : step.documentsEn).join(' · ')}
-                    </p>
+                  <div className="p-5 md:p-6 flex-1 flex flex-col justify-between gap-4">
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="space-y-1 min-w-0">
+                          <p className="text-xs font-medium" style={{ color: 'var(--hdba-primary)' }}>
+                            {isFr ? step.subtitleFr : step.subtitleEn}
+                          </p>
+                          <h3 className="font-display text-lg font-semibold">
+                            {isFr ? step.titleFr : step.titleEn}
+                          </h3>
+                        </div>
+                        <MedicalMicroAnim type={step.animationType} />
+                      </div>
+
+                      <p className="text-sm leading-relaxed" style={{ color: 'var(--hdba-muted)' }}>
+                        {isFr ? step.descriptionFr : step.descriptionEn}
+                      </p>
+                    </div>
+
+                    <div className="pt-3 border-t text-xs space-y-1" style={{ borderColor: 'var(--hdba-border)' }}>
+                      <p className="font-semibold">{t('journey.docsLabel')}</p>
+                      <p style={{ color: 'var(--hdba-muted)' }}>
+                        {(isFr ? step.documentsFr : step.documentsEn).join(' · ')}
+                      </p>
+                    </div>
                   </div>
                 </motion.article>
               );
@@ -928,35 +932,45 @@ export function HomePage() {
 
           <div data-reveal-group className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {PUBLIC_HEALTH_PROGRAMS.map((prog) => (
-              <TiltCard key={prog.id} className="rounded-[24px] hdba-surface">
+              <TiltCard key={prog.id} className="rounded-[24px] hdba-surface overflow-hidden">
                 <motion.article
                   data-reveal-item
-                  className="p-5 sm:p-6 md:p-7 h-full flex flex-col justify-between gap-5 min-w-0"
+                  className="h-full flex flex-col justify-between min-w-0 group"
                 >
-                  <div className="flex items-start gap-4">
-                    <MedicalMicroAnim type={prog.animationType} />
-                    <div className="space-y-2 min-w-0">
-                      <p className="text-xs font-medium" style={{ color: 'var(--hdba-primary)' }}>
-                        {isFr ? prog.scheduleFr : prog.scheduleEn}
-                      </p>
-                      <h3 className="font-display text-lg sm:text-xl font-semibold">
-                        {isFr ? prog.titleFr : prog.titleEn}
-                      </h3>
-                      <p className="text-sm leading-relaxed" style={{ color: 'var(--hdba-muted)' }}>
-                        {isFr ? prog.descriptionFr : prog.descriptionEn}
-                      </p>
-                    </div>
+                  <div className="relative h-40 w-full overflow-hidden">
+                    <SafeImage
+                      src={prog.image}
+                      alt={isFr ? prog.titleFr : prog.titleEn}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" aria-hidden="true" />
+                    <span className="absolute bottom-2.5 left-4 text-xs font-semibold text-white">
+                      {isFr ? prog.scheduleFr : prog.scheduleEn}
+                    </span>
                   </div>
+                  <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
+                    <div className="flex items-start gap-4">
+                      <MedicalMicroAnim type={prog.animationType} />
+                      <div className="space-y-1.5 min-w-0">
+                        <h3 className="font-display text-lg sm:text-xl font-semibold">
+                          {isFr ? prog.titleFr : prog.titleEn}
+                        </h3>
+                        <p className="text-sm leading-relaxed" style={{ color: 'var(--hdba-muted)' }}>
+                          {isFr ? prog.descriptionFr : prog.descriptionEn}
+                        </p>
+                      </div>
+                    </div>
 
-                  <div className="flex justify-end">
-                    <Link
-                      to="/parcours"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold hover:underline"
-                      style={{ color: 'var(--hdba-primary)' }}
-                    >
-                      <span>{isFr ? prog.ctaFr : prog.ctaEn}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
+                    <div className="flex justify-end">
+                      <Link
+                        to="/parcours"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold hover:underline"
+                        style={{ color: 'var(--hdba-primary)' }}
+                      >
+                        <span>{isFr ? prog.ctaFr : prog.ctaEn}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
                   </div>
                 </motion.article>
               </TiltCard>
@@ -1045,21 +1059,30 @@ export function HomePage() {
           >
             {FEATURED_TEAM.map((member) => (
               <SwiperSlide key={member.id} className="h-auto">
-                <article className="h-full p-5 sm:p-6 rounded-[24px] hdba-surface flex flex-col justify-between gap-5">
-                  <div className="space-y-4">
-                    <div className="aspect-[16/9] rounded-[18px] hdba-surface-alt flex items-center justify-between gap-3 p-4">
+                <article className="h-full rounded-[24px] hdba-surface overflow-hidden flex flex-col justify-between group">
+                  <div className="relative aspect-[16/9] w-full overflow-hidden">
+                    <SafeImage
+                      src={member.image}
+                      alt={member.name}
+                      loading="eager"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" aria-hidden="true" />
+                    <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2">
                       <div
-                        className="w-14 h-14 rounded-full flex items-center justify-center font-display text-xl font-semibold text-white shrink-0"
+                        className="w-10 h-10 rounded-full flex items-center justify-center font-display text-sm font-semibold text-white border-2 border-white/80 shrink-0"
                         style={{ backgroundColor: 'var(--hdba-primary)' }}
                       >
                         {member.initials}
                       </div>
-                      <span className="text-xs font-medium flex items-center gap-1.5" style={{ color: 'var(--hdba-muted)' }}>
-                        <UserRound className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--hdba-primary)' }} />
+                      <span className="px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-sm text-[11px] font-medium text-white flex items-center gap-1.5">
+                        <UserRound className="w-3 h-3 shrink-0 text-[#F4B63F]" />
                         {t('team.staffBadge')}
                       </span>
                     </div>
+                  </div>
 
+                  <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
                     <div className="space-y-1">
                       <p className="text-xs font-medium" style={{ color: 'var(--hdba-primary)' }}>
                         {isFr ? member.departmentFr : member.departmentEn}
@@ -1069,22 +1092,22 @@ export function HomePage() {
                         {isFr ? member.roleFr : member.roleEn}
                       </p>
                     </div>
-                  </div>
 
-                  <div className="pt-3 border-t flex flex-wrap items-center justify-between gap-2 text-xs" style={{ borderColor: 'var(--hdba-border)' }}>
-                    <span className="flex items-center gap-1.5" style={{ color: 'var(--hdba-muted)' }}>
-                      <Calendar className="w-3.5 h-3.5 shrink-0" />
-                      {isFr ? member.scheduleFr : member.scheduleEn}
-                    </span>
-                    {member.phone && (
-                      <a
-                        href={`tel:+237${member.phone.replace(/\s+/g, '')}`}
-                        className="tabular-nums font-semibold shrink-0"
-                        style={{ color: 'var(--hdba-primary)' }}
-                      >
-                        {member.phone}
-                      </a>
-                    )}
+                    <div className="pt-3 border-t flex flex-wrap items-center justify-between gap-2 text-xs" style={{ borderColor: 'var(--hdba-border)' }}>
+                      <span className="flex items-center gap-1.5" style={{ color: 'var(--hdba-muted)' }}>
+                        <Calendar className="w-3.5 h-3.5 shrink-0" />
+                        {isFr ? member.scheduleFr : member.scheduleEn}
+                      </span>
+                      {member.phone && (
+                        <a
+                          href={`tel:+237${member.phone.replace(/\s+/g, '')}`}
+                          className="tabular-nums font-semibold shrink-0"
+                          style={{ color: 'var(--hdba-primary)' }}
+                        >
+                          {member.phone}
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </article>
               </SwiperSlide>
@@ -1169,30 +1192,40 @@ export function HomePage() {
           >
             {NEWS_ITEMS.map((item) => (
               <SwiperSlide key={item.id} className="h-auto">
-                <article className="h-full p-5 sm:p-6 rounded-[24px] hdba-surface flex flex-col justify-between gap-4">
-                  <div className="space-y-3">
-                    <div className="flex flex-wrap items-center gap-2 text-xs" style={{ color: 'var(--hdba-muted)' }}>
-                      <span>{isFr ? item.categoryFr : item.categoryEn}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{isFr ? item.dateFr : item.dateEn}</span>
-                    </div>
-                    <h3 className="font-display text-lg font-semibold leading-snug">
-                      {isFr ? item.titleFr : item.titleEn}
-                    </h3>
-                    <p className="text-sm leading-relaxed" style={{ color: 'var(--hdba-muted)' }}>
-                      {isFr ? item.excerptFr : item.excerptEn}
-                    </p>
+                <article className="h-full rounded-[24px] hdba-surface overflow-hidden flex flex-col justify-between group">
+                  <div className="aspect-[16/9] w-full overflow-hidden">
+                    <SafeImage
+                      src={item.image}
+                      alt={isFr ? item.titleFr : item.titleEn}
+                      loading="eager"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
                   </div>
+                  <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-4">
+                    <div className="space-y-2.5">
+                      <div className="flex flex-wrap items-center gap-2 text-xs" style={{ color: 'var(--hdba-muted)' }}>
+                        <span>{isFr ? item.categoryFr : item.categoryEn}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{isFr ? item.dateFr : item.dateEn}</span>
+                      </div>
+                      <h3 className="font-display text-lg font-semibold leading-snug">
+                        {isFr ? item.titleFr : item.titleEn}
+                      </h3>
+                      <p className="text-sm leading-relaxed" style={{ color: 'var(--hdba-muted)' }}>
+                        {isFr ? item.excerptFr : item.excerptEn}
+                      </p>
+                    </div>
 
-                  <div className="pt-3 border-t flex flex-wrap items-center justify-between gap-2 text-xs" style={{ borderColor: 'var(--hdba-border)' }}>
-                    <span style={{ color: 'var(--hdba-muted)' }}>{t('news.sourceTag')}</span>
-                    <Link
-                      to="/actualites"
-                      className="font-semibold hover:underline shrink-0"
-                      style={{ color: 'var(--hdba-primary)' }}
-                    >
-                      {t('news.readMore')}
-                    </Link>
+                    <div className="pt-3 border-t flex flex-wrap items-center justify-between gap-2 text-xs" style={{ borderColor: 'var(--hdba-border)' }}>
+                      <span style={{ color: 'var(--hdba-muted)' }}>{t('news.sourceTag')}</span>
+                      <Link
+                        to="/actualites"
+                        className="font-semibold hover:underline shrink-0"
+                        style={{ color: 'var(--hdba-primary)' }}
+                      >
+                        {t('news.readMore')}
+                      </Link>
+                    </div>
                   </div>
                 </article>
               </SwiperSlide>

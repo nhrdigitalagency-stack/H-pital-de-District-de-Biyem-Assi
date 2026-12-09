@@ -114,9 +114,17 @@ export function JourneyPage() {
             key={step.id}
             data-reveal-item
             whileHover={{ y: -3 }}
-            className="p-5 sm:p-6 md:p-8 rounded-[24px] hdba-surface grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6 items-start"
+            className="p-5 sm:p-6 md:p-7 rounded-[24px] hdba-surface grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6 items-center group"
           >
-            <div className="md:col-span-4 flex items-center gap-3.5 min-w-0">
+            <div className="md:col-span-3 aspect-[16/10] rounded-[18px] overflow-hidden">
+              <SafeImage
+                src={step.image}
+                alt={isFr ? step.titleFr : step.titleEn}
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            </div>
+
+            <div className="md:col-span-3 flex items-center gap-3.5 min-w-0">
               <span className="font-display text-2xl sm:text-3xl font-semibold tabular-nums shrink-0" style={{ color: 'var(--hdba-primary)' }}>
                 {step.number}
               </span>
@@ -131,7 +139,7 @@ export function JourneyPage() {
               </div>
             </div>
 
-            <p className="md:col-span-5 text-sm leading-relaxed" style={{ color: 'var(--hdba-muted)' }}>
+            <p className="md:col-span-3 text-sm leading-relaxed" style={{ color: 'var(--hdba-muted)' }}>
               {isFr ? step.descriptionFr : step.descriptionEn}
             </p>
 
@@ -152,18 +160,27 @@ export function JourneyPage() {
         <h2 className="type-h2 font-display font-semibold">{t('publicHealth.title')}</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {PUBLIC_HEALTH_PROGRAMS.map((prog) => (
-            <div key={prog.id} className="p-5 sm:p-6 rounded-[24px] hdba-surface flex items-start gap-4 min-w-0">
-              <MedicalMicroAnim type={prog.animationType} />
-              <div className="space-y-1.5 min-w-0">
-                <p className="text-xs font-medium" style={{ color: 'var(--hdba-primary)' }}>
-                  {isFr ? prog.scheduleFr : prog.scheduleEn}
-                </p>
-                <h3 className="font-display text-lg font-semibold">
-                  {isFr ? prog.titleFr : prog.titleEn}
-                </h3>
-                <p className="text-sm leading-relaxed" style={{ color: 'var(--hdba-muted)' }}>
-                  {isFr ? prog.descriptionFr : prog.descriptionEn}
-                </p>
+            <div key={prog.id} className="rounded-[24px] hdba-surface overflow-hidden flex flex-col min-w-0 group">
+              <div className="aspect-[16/9] w-full overflow-hidden">
+                <SafeImage
+                  src={prog.image}
+                  alt={isFr ? prog.titleFr : prog.titleEn}
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              </div>
+              <div className="p-5 sm:p-6 flex items-start gap-4 min-w-0">
+                <MedicalMicroAnim type={prog.animationType} />
+                <div className="space-y-1.5 min-w-0">
+                  <p className="text-xs font-medium" style={{ color: 'var(--hdba-primary)' }}>
+                    {isFr ? prog.scheduleFr : prog.scheduleEn}
+                  </p>
+                  <h3 className="font-display text-lg font-semibold">
+                    {isFr ? prog.titleFr : prog.titleEn}
+                  </h3>
+                  <p className="text-sm leading-relaxed" style={{ color: 'var(--hdba-muted)' }}>
+                    {isFr ? prog.descriptionFr : prog.descriptionEn}
+                  </p>
+                </div>
               </div>
             </div>
           ))}

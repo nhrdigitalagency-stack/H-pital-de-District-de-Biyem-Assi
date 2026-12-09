@@ -60,14 +60,25 @@ export function ContactPage() {
         <meta name="description" content={t('contact.subtitle')} />
       </Helmet>
 
-      <section className="max-w-[1240px] mx-auto px-3 sm:px-4 md:px-8 space-y-4">
-        <p className="text-xs md:text-sm font-semibold" style={{ color: 'var(--hdba-primary)' }}>
-          {t('contact.kicker')}
-        </p>
-        <h1 className="type-hero font-display font-semibold max-w-3xl">{t('contact.title')}</h1>
-        <p className="text-sm md:text-base max-w-2xl" style={{ color: 'var(--hdba-muted)' }}>
-          {t('contact.subtitle')}
-        </p>
+      <section className="max-w-[1240px] mx-auto px-3 sm:px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <div className="lg:col-span-7 space-y-4 min-w-0">
+          <p className="text-xs md:text-sm font-semibold" style={{ color: 'var(--hdba-primary)' }}>
+            {t('contact.kicker')}
+          </p>
+          <h1 className="type-hero font-display font-semibold max-w-3xl">{t('contact.title')}</h1>
+          <p className="text-sm md:text-base max-w-2xl" style={{ color: 'var(--hdba-muted)' }}>
+            {t('contact.subtitle')}
+          </p>
+        </div>
+        <div className="lg:col-span-5">
+          <TiltCard className="aspect-[16/10] rounded-[24px] overflow-hidden hdba-surface">
+            <SafeImage
+              src={HDBA_IMAGES.heroHospital}
+              alt={isFr ? 'Façade et entrée principale de l’Hôpital de District de Biyem-Assi' : 'Biyem-Assi District Hospital main entrance'}
+              className="w-full h-full object-cover"
+            />
+          </TiltCard>
+        </div>
       </section>
 
       <section id="carte" data-reveal-group className="max-w-[1240px] mx-auto px-3 sm:px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

@@ -194,24 +194,33 @@ export function NewsPage() {
             whileHover={{ y: -3 }}
             transition={{ duration: 0.24 }}
             key={item.id}
-            className="p-5 sm:p-6 md:p-8 rounded-[24px] hdba-surface flex flex-col justify-between gap-5 min-w-0"
+            className="rounded-[24px] hdba-surface overflow-hidden flex flex-col justify-between min-w-0 group"
           >
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-2 text-xs" style={{ color: 'var(--hdba-muted)' }}>
-                <span>{isFr ? item.categoryFr : item.categoryEn}</span>
-                <span aria-hidden="true">·</span>
-                <span>{isFr ? item.dateFr : item.dateEn}</span>
+            <div className="aspect-[16/9] w-full overflow-hidden">
+              <SafeImage
+                src={item.image}
+                alt={isFr ? item.titleFr : item.titleEn}
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            </div>
+            <div className="p-5 sm:p-6 md:p-8 flex-1 flex flex-col justify-between gap-5">
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center gap-2 text-xs" style={{ color: 'var(--hdba-muted)' }}>
+                  <span>{isFr ? item.categoryFr : item.categoryEn}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{isFr ? item.dateFr : item.dateEn}</span>
+                </div>
+                <h2 className="font-display text-xl sm:text-2xl font-semibold leading-snug">
+                  {isFr ? item.titleFr : item.titleEn}
+                </h2>
+                <p className="text-sm leading-relaxed" style={{ color: 'var(--hdba-muted)' }}>
+                  {isFr ? item.contentFr : item.contentEn}
+                </p>
               </div>
-              <h2 className="font-display text-xl sm:text-2xl font-semibold leading-snug">
-                {isFr ? item.titleFr : item.titleEn}
-              </h2>
-              <p className="text-sm leading-relaxed" style={{ color: 'var(--hdba-muted)' }}>
-                {isFr ? item.contentFr : item.contentEn}
+              <p className="text-xs pt-3 border-t" style={{ borderColor: 'var(--hdba-border)', color: 'var(--hdba-muted)' }}>
+                {t('news.sourceTag')}
               </p>
             </div>
-            <p className="text-xs pt-3 border-t" style={{ borderColor: 'var(--hdba-border)', color: 'var(--hdba-muted)' }}>
-              {t('news.sourceTag')}
-            </p>
           </motion.article>
         ))}
       </motion.section>

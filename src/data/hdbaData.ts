@@ -44,6 +44,7 @@ export interface CardiologyDay {
 
 export interface HistoryMilestone {
   year: string;
+  image: string;
   titleFr: string;
   titleEn: string;
   descriptionFr: string;
@@ -53,6 +54,7 @@ export interface HistoryMilestone {
 export interface PatientStep {
   number: string;
   id: string;
+  image: string;
   titleFr: string;
   titleEn: string;
   subtitleFr: string;
@@ -66,6 +68,7 @@ export interface PatientStep {
 
 export interface PublicHealthProgram {
   id: string;
+  image: string;
   titleFr: string;
   titleEn: string;
   scheduleFr: string;
@@ -81,6 +84,7 @@ export interface TeamMember {
   id: string;
   name: string;
   initials: string;
+  image: string;
   roleFr: string;
   roleEn: string;
   departmentFr: string;
@@ -92,6 +96,7 @@ export interface TeamMember {
 
 export interface NewsItem {
   id: string;
+  image: string;
   dateFr: string;
   dateEn: string;
   categoryFr: string;
@@ -136,11 +141,61 @@ export const HDBA_IMAGES = {
   campaignOctobreRose: '/src/assets/images/hdba_campaign_octobre_rose.jpg',
   campusPlan: '/src/assets/images/hdba_campus_plan.jpg',
   waitingHall: '/src/assets/images/hdba_waiting_hall.jpg',
+  waitingCorridor: '/src/assets/images/hdba_waiting_corridor.jpg',
   consultationOffice: '/src/assets/images/hdba_consultation_office.jpg',
   medicalBriefing: '/src/assets/images/hdba_medical_briefing.jpg',
+  doctorsDiscussion: '/src/assets/images/hdba_doctors_discussion.jpg',
+  teamRound: '/src/assets/images/hdba_team_round.jpg',
+  wardBriefing: '/src/assets/images/hdba_ward_briefing.jpg',
   courtyardWide: '/src/assets/images/hdba_courtyard_wide.jpg',
+  gardenPavilion: '/src/assets/images/hdba_garden_pavilion.jpg',
+  hospitalWalkway: '/src/assets/images/hdba_hospital_walkway.jpg',
+  patientsCourtyard: '/src/assets/images/hdba_patients_courtyard.jpg',
   staffOutreach: '/src/assets/images/hdba_staff_outreach.jpg',
+  outreachTeamTent: '/src/assets/images/hdba_outreach_team_tent.jpg',
+  campaignStand: '/src/assets/images/hdba_campaign_stand.jpg',
+  doctorPortrait: '/src/assets/images/hdba_doctor_portrait.jpg',
+  nursePortrait: '/src/assets/images/hdba_nurse_portrait.jpg',
+  communityHealth: '/src/assets/images/hdba_community_health.jpg',
 };
+
+export function getServiceImage(serviceId: string, category: ServiceCategory): string {
+  const byId: Record<string, string> = {
+    urgences: HDBA_IMAGES.emergencyBay,
+    cardiologie: HDBA_IMAGES.cardiologyEcho,
+    gynecologie: HDBA_IMAGES.maternalCare,
+    pediatrie: HDBA_IMAGES.maternalOutreach,
+    radiologie: HDBA_IMAGES.courtyardWide,
+    laboratoire: HDBA_IMAGES.receptionDesk,
+    'chirurgie-ortho': HDBA_IMAGES.medicalBriefing,
+    'chirurgie-viscerale': HDBA_IMAGES.teamRound,
+    'chirurgie-cardio': HDBA_IMAGES.cardiologyEcho,
+    urologie: HDBA_IMAGES.consultationOffice,
+    ophtalmologie: HDBA_IMAGES.waitingHall,
+    orl: HDBA_IMAGES.doctorsDiscussion,
+    'hepato-gastro': '/src/assets/images/hdba_medicine_unit.jpg',
+    neurologie: HDBA_IMAGES.campaignAvc,
+    pneumologie: HDBA_IMAGES.wardBriefing,
+    endocrinologie: HDBA_IMAGES.communityHealth,
+    rhumatologie: HDBA_IMAGES.hospitalWalkway,
+    dermatologie: HDBA_IMAGES.gardenPavilion,
+    nephrologie: HDBA_IMAGES.doctorPortrait,
+    psychologie: HDBA_IMAGES.patientsCourtyard,
+  };
+  if (byId[serviceId]) return byId[serviceId];
+  switch (category) {
+    case 'urgences':
+      return HDBA_IMAGES.emergencyBay;
+    case 'mere-enfant':
+      return HDBA_IMAGES.maternalCare;
+    case 'chirurgie':
+      return HDBA_IMAGES.medicalBriefing;
+    case 'plateau':
+      return HDBA_IMAGES.courtyardWide;
+    default:
+      return HDBA_IMAGES.cardiologyEcho;
+  }
+}
 
 export const HOSPITAL_GALLERY_ITEMS: GalleryPhoto[] = [
   {
@@ -250,6 +305,42 @@ export const HOSPITAL_GALLERY_ITEMS: GalleryPhoto[] = [
     titleEn: 'Official Hospital Campus Directory',
     captionFr: 'Panneau d’orientation des services : Urgences, Maternité, Pédiatrie, Chirurgie et Médecine.',
     captionEn: 'Campus map guiding visitors to Emergency, Maternity, Pediatrics, Surgery, and Medicine.',
+  },
+  {
+    id: 'hall-attente',
+    src: HDBA_IMAGES.waitingHall,
+    category: 'services',
+    titleFr: 'Accueil & salle d’attente des consultations',
+    titleEn: 'Reception & Outpatient Waiting Hall',
+    captionFr: 'Espace d’accueil et d’orientation des patients avant le passage en consultation.',
+    captionEn: 'Patient reception and waiting area prior to medical consultations.',
+  },
+  {
+    id: 'echange-medecins',
+    src: HDBA_IMAGES.doctorsDiscussion,
+    category: 'equipe',
+    titleFr: 'Échanges cliniques entre praticiens',
+    titleEn: 'Clinical Collaboration Among Physicians',
+    captionFr: 'Médecins en concertation sur les parcours et les gardes des services de l’HDBA.',
+    captionEn: 'Physicians coordinating patient pathways and duty rosters across HDBA units.',
+  },
+  {
+    id: 'equipe-soignante-terrain',
+    src: HDBA_IMAGES.outreachTeamTent,
+    category: 'campagnes',
+    titleFr: 'Équipes infirmières en campagne de proximité',
+    titleEn: 'Nursing Teams in Community Outreach',
+    captionFr: 'Actions de dépistage, conseils médicaux et prévention dans l’enceinte de l’hôpital.',
+    captionEn: 'On-site screening, medical counseling, and preventive care campaigns.',
+  },
+  {
+    id: 'pavillon-jardin',
+    src: HDBA_IMAGES.gardenPavilion,
+    category: 'campus',
+    titleFr: 'Allée des pavillons de consultations',
+    titleEn: 'Consultation Wings Walkway',
+    captionFr: 'Cadre arboré et calme desservant les bureaux de consultations spécialisées.',
+    captionEn: 'Shaded, tranquil walkway serving the specialist consultation rooms.',
   },
 ];
 
@@ -686,6 +777,7 @@ export const MEDICAL_SERVICES: MedicalService[] = [
 export const HISTORY_MILESTONES: HistoryMilestone[] = [
   {
     year: '1989',
+    image: HDBA_IMAGES.heroHospital,
     titleFr: 'Fondation au cœur de Biyem-Assi',
     titleEn: 'Foundation in the heart of Biyem-Assi',
     descriptionFr:
@@ -695,6 +787,7 @@ export const HISTORY_MILESTONES: HistoryMilestone[] = [
   },
   {
     year: '1998',
+    image: HDBA_IMAGES.gardenPavilion,
     titleFr: 'Érection en Hôpital de District',
     titleEn: 'Upgraded to District Hospital',
     descriptionFr:
@@ -704,6 +797,7 @@ export const HISTORY_MILESTONES: HistoryMilestone[] = [
   },
   {
     year: '2012',
+    image: HDBA_IMAGES.maternalCare,
     titleFr: 'Développement du plateau technique & imagerie',
     titleEn: 'Expansion of diagnostics & imaging',
     descriptionFr:
@@ -713,6 +807,7 @@ export const HISTORY_MILESTONES: HistoryMilestone[] = [
   },
   {
     year: '2026',
+    image: HDBA_IMAGES.medicalBriefing,
     titleFr: '21 spécialités & permanence médicale structurée',
     titleEn: '21 specialties & structured medical coverage',
     descriptionFr:
@@ -726,6 +821,7 @@ export const PATIENT_JOURNEY_STEPS: PatientStep[] = [
   {
     number: '01',
     id: 'accueil',
+    image: HDBA_IMAGES.receptionDesk,
     titleFr: 'Accueil et orientation',
     titleEn: 'Reception & Triage',
     subtitleFr: 'Entrée principale & Tri des urgences',
@@ -741,6 +837,7 @@ export const PATIENT_JOURNEY_STEPS: PatientStep[] = [
   {
     number: '02',
     id: 'caisse',
+    image: HDBA_IMAGES.waitingHall,
     titleFr: 'Caisse & enregistrement',
     titleEn: 'Cashier & Registration',
     subtitleFr: 'Tarifs publics réglementés',
@@ -756,6 +853,7 @@ export const PATIENT_JOURNEY_STEPS: PatientStep[] = [
   {
     number: '03',
     id: 'consultation',
+    image: HDBA_IMAGES.consultationOffice,
     titleFr: 'Consultation médicale',
     titleEn: 'Medical Consultation',
     subtitleFr: 'Médecine générale ou 21 spécialités',
@@ -771,6 +869,7 @@ export const PATIENT_JOURNEY_STEPS: PatientStep[] = [
   {
     number: '04',
     id: 'examens',
+    image: HDBA_IMAGES.cardiologyEcho,
     titleFr: 'Examens : laboratoire, échographie, scanner',
     titleEn: 'Diagnostics: Lab, Ultrasound, CT Scan',
     subtitleFr: 'Plateau technique sur site',
@@ -786,6 +885,7 @@ export const PATIENT_JOURNEY_STEPS: PatientStep[] = [
   {
     number: '05',
     id: 'soins',
+    image: HDBA_IMAGES.waitingCorridor,
     titleFr: 'Soins, hospitalisation, suites',
     titleEn: 'Treatment, Admission & Follow-up',
     subtitleFr: 'Continuité clinique & rondes quotidiennes',
@@ -803,6 +903,7 @@ export const PATIENT_JOURNEY_STEPS: PatientStep[] = [
 export const PUBLIC_HEALTH_PROGRAMS: PublicHealthProgram[] = [
   {
     id: 'cpn',
+    image: HDBA_IMAGES.maternalCare,
     titleFr: 'Consultation Prénatale (CPN)',
     titleEn: 'Antenatal Care (ANC)',
     scheduleFr: 'Lundi – Vendredi · Dès 7h30',
@@ -817,6 +918,7 @@ export const PUBLIC_HEALTH_PROGRAMS: PublicHealthProgram[] = [
   },
   {
     id: 'vaccination',
+    image: HDBA_IMAGES.maternalOutreach,
     titleFr: 'Vaccination (PEV)',
     titleEn: 'Immunization (EPI)',
     scheduleFr: 'Séances hebdomadaires · Service Mère-Enfant',
@@ -831,6 +933,7 @@ export const PUBLIC_HEALTH_PROGRAMS: PublicHealthProgram[] = [
   },
   {
     id: 'depistage-vih',
+    image: HDBA_IMAGES.campaignStand,
     titleFr: 'Dépistage VIH & Prévention',
     titleEn: 'HIV Testing & Prevention',
     scheduleFr: 'Accueil confidentiel · Lundi – Samedi',
@@ -845,6 +948,7 @@ export const PUBLIC_HEALTH_PROGRAMS: PublicHealthProgram[] = [
   },
   {
     id: 'don-de-sang',
+    image: HDBA_IMAGES.outreachTeamTent,
     titleFr: 'Don de Sang & Banque de Sang',
     titleEn: 'Blood Donation & Blood Bank',
     scheduleFr: 'Permanence au Laboratoire',
@@ -864,6 +968,7 @@ export const FEATURED_TEAM: TeamMember[] = [
     id: 'ngo-tjen',
     name: 'Dr NGO TJEN Irène',
     initials: 'NT',
+    image: HDBA_IMAGES.doctorPortrait,
     roleFr: 'Chef de Service de Médecine · Médecin Cardiologue',
     roleEn: 'Head of Medicine · Cardiologist',
     departmentFr: 'Cardiologie & Secteur Médecine',
@@ -876,6 +981,7 @@ export const FEATURED_TEAM: TeamMember[] = [
     id: 'bana',
     name: 'Dr BANA',
     initials: 'BA',
+    image: HDBA_IMAGES.emergencyBay,
     roleFr: 'Médecin du Service d’Urgence',
     roleEn: 'Emergency Physician',
     departmentFr: 'Urgences 24h/24',
@@ -888,6 +994,7 @@ export const FEATURED_TEAM: TeamMember[] = [
     id: 'baleng',
     name: 'Dr BALENG',
     initials: 'BL',
+    image: HDBA_IMAGES.maternalCare,
     roleFr: 'Médecin Gynécologue-Obstétricien',
     roleEn: 'Obstetrician-Gynecologist',
     departmentFr: 'Gynécologie & Maternité',
@@ -899,6 +1006,7 @@ export const FEATURED_TEAM: TeamMember[] = [
     id: 'komba',
     name: 'Dr KOMBA',
     initials: 'KO',
+    image: HDBA_IMAGES.nursePortrait,
     roleFr: 'Médecin Pédiatre',
     roleEn: 'Pediatrician',
     departmentFr: 'Pédiatrie',
@@ -910,6 +1018,7 @@ export const FEATURED_TEAM: TeamMember[] = [
     id: 'ashu',
     name: 'Dr ASHU',
     initials: 'AS',
+    image: HDBA_IMAGES.medicalBriefing,
     roleFr: 'Chirurgien Traumatologue-Orthopédiste',
     roleEn: 'Trauma & Orthopedic Surgeon',
     departmentFr: 'Chirurgie & Orthopédie',
@@ -921,6 +1030,7 @@ export const FEATURED_TEAM: TeamMember[] = [
     id: 'adjalaoul',
     name: 'Dr ADJALAOUL',
     initials: 'AD',
+    image: HDBA_IMAGES.cardiologyEcho,
     roleFr: 'Médecin Radiologue',
     roleEn: 'Radiologist',
     departmentFr: 'Radiologie & Imagerie',
@@ -932,6 +1042,7 @@ export const FEATURED_TEAM: TeamMember[] = [
     id: 'mani',
     name: 'Dr MANI',
     initials: 'MA',
+    image: HDBA_IMAGES.consultationOffice,
     roleFr: 'Endocrinologue / Diabétologue',
     roleEn: 'Endocrinologist / Diabetologist',
     departmentFr: 'Endocrinologie & Secteur Médecine',
@@ -944,6 +1055,7 @@ export const FEATURED_TEAM: TeamMember[] = [
     id: 'pirsou',
     name: 'Dr PIRSOU',
     initials: 'PI',
+    image: HDBA_IMAGES.doctorsDiscussion,
     roleFr: 'Médecin ORL',
     roleEn: 'ENT Specialist',
     departmentFr: 'Oto-Rhino-Laryngologie',
@@ -975,6 +1087,7 @@ export const MEDICINE_CONTACTS = [
 export const NEWS_ITEMS: NewsItem[] = [
   {
     id: 'planning-medecine-2026',
+    image: HDBA_IMAGES.teamRound,
     dateFr: 'Novembre 2026 · Note de service',
     dateEn: 'November 2026 · Service Notice',
     categoryFr: 'Organisation médicale',
@@ -992,6 +1105,7 @@ export const NEWS_ITEMS: NewsItem[] = [
   },
   {
     id: 'explorations-cardiologie',
+    image: HDBA_IMAGES.cardiologyEcho,
     dateFr: 'Programme actif · Cardiologie',
     dateEn: 'Active Schedule · Cardiology',
     categoryFr: 'Plateau technique',
@@ -1009,12 +1123,13 @@ export const NEWS_ITEMS: NewsItem[] = [
   },
   {
     id: 'campagne-don-sang',
+    image: HDBA_IMAGES.campaignAvc,
     dateFr: 'Campagne citoyenne',
     dateEn: 'Public Health Drive',
     categoryFr: 'Santé publique',
     categoryEn: 'Public Health',
-    titleFr: 'Mobilisation pour le don de sang volontaire à Biyem-Assi',
-    titleEn: 'Voluntary blood donation awareness in Biyem-Assi',
+    titleFr: 'Mobilisation pour le don de sang volontaire et le dépistage à Biyem-Assi',
+    titleEn: 'Voluntary blood donation and screening awareness in Biyem-Assi',
     excerptFr:
       'Un appel permanent à la solidarité pour soutenir les urgences maternelles et chirurgicales du district.',
     excerptEn:
@@ -1026,6 +1141,7 @@ export const NEWS_ITEMS: NewsItem[] = [
   },
   {
     id: 'horaires-specialistes',
+    image: HDBA_IMAGES.receptionDesk,
     dateFr: 'Règlement intérieur · Direction',
     dateEn: 'Hospital Directive · Management',
     categoryFr: 'Accueil patient',

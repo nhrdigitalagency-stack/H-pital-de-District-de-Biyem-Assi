@@ -13,6 +13,7 @@ import {
   MEDICAL_SERVICES,
   MEDICINE_CONTACTS,
   ServiceCategory,
+  getServiceImage,
 } from '../data/hdbaData';
 import { EcgDivider } from '../components/EcgDivider';
 import { SafeImage } from '../components/SafeImage';
@@ -209,63 +210,78 @@ export function ServicesPage() {
                 whileHover={{ y: -3 }}
                 transition={{ duration: 0.22 }}
                 key={srv.id}
-                className="p-5 sm:p-6 md:p-7 rounded-[24px] hdba-surface flex flex-col justify-between gap-5 min-w-0"
+                className="rounded-[24px] hdba-surface overflow-hidden flex flex-col justify-between min-w-0 group"
               >
-                <div className="space-y-2.5">
-                  <div
-                    className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium"
-                    style={{ color: srv.category === 'urgences' ? 'var(--hdba-emergency)' : 'var(--hdba-primary)' }}
+                <div className="relative h-40 w-full overflow-hidden">
+                  <SafeImage
+                    src={getServiceImage(srv.id, srv.category)}
+                    alt={isFr ? srv.nameFr : srv.nameEn}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" aria-hidden="true" />
+                  <span
+                    className="absolute bottom-3 left-4 px-2.5 py-1 rounded-full text-[11px] font-semibold text-white backdrop-blur-sm"
+                    style={{
+                      backgroundColor: srv.category === 'urgences' ? 'rgba(215, 38, 61, 0.85)' : 'rgba(14, 107, 92, 0.85)',
+                    }}
                   >
-                    <span>{getCategoryLabel(srv.category)}</span>
-                    <span className="flex items-center gap-1" style={{ color: 'var(--hdba-muted)' }}>
-                      <Clock className="w-3.5 h-3.5" />
-                      {srv.category === 'urgences'
-                        ? isFr
-                          ? '24h/24 · 7j/7'
-                          : '24/7'
-                        : isFr
-                        ? '7h30 – 15h30'
-                        : '7:30 AM – 3:30 PM'}
-                    </span>
-                  </div>
-                  <h2 className="font-display text-lg sm:text-xl font-semibold">
-                    {isFr ? srv.nameFr : srv.nameEn}
-                  </h2>
-                  <p className="text-sm leading-relaxed" style={{ color: 'var(--hdba-muted)' }}>
-                    {isFr ? srv.summaryFr : srv.summaryEn}
-                  </p>
+                    {getCategoryLabel(srv.category)}
+                  </span>
                 </div>
 
-                <div className="pt-4 border-t space-y-2.5" style={{ borderColor: 'var(--hdba-border)' }}>
-                  {srv.doctors.map((doc) => (
-                    <div
-                      key={doc.name}
-                      className="flex flex-wrap items-baseline justify-between gap-2 text-sm py-1"
-                    >
-                      <div className="min-w-0">
-                        <span className="font-semibold">{doc.name}</span>
-                        {(isFr ? doc.note : doc.noteEn) && (
-                          <span className="block text-xs" style={{ color: 'var(--hdba-muted)' }}>
-                            {isFr ? doc.note : doc.noteEn}
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-right">
-                        <span className="text-xs font-medium tabular-nums block" style={{ color: 'var(--hdba-primary)' }}>
-                          {(isFr ? doc.days : doc.daysEn).join(' · ')}
-                        </span>
-                        {doc.phone && (
-                          <a
-                            href={`tel:+237${doc.phone.replace(/\s+/g, '')}`}
-                            className="text-xs tabular-nums hover:underline"
-                            style={{ color: 'var(--hdba-muted)' }}
-                          >
-                            {doc.phone}
-                          </a>
-                        )}
-                      </div>
+                <div className="p-5 sm:p-6 md:p-7 flex-1 flex flex-col justify-between gap-5">
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-medium">
+                      <span className="flex items-center gap-1" style={{ color: 'var(--hdba-muted)' }}>
+                        <Clock className="w-3.5 h-3.5" />
+                        {srv.category === 'urgences'
+                          ? isFr
+                            ? '24h/24 · 7j/7'
+                            : '24/7'
+                          : isFr
+                          ? '7h30 – 15h30'
+                          : '7:30 AM – 3:30 PM'}
+                      </span>
                     </div>
-                  ))}
+                    <h2 className="font-display text-lg sm:text-xl font-semibold">
+                      {isFr ? srv.nameFr : srv.nameEn}
+                    </h2>
+                    <p className="text-sm leading-relaxed" style={{ color: 'var(--hdba-muted)' }}>
+                      {isFr ? srv.summaryFr : srv.summaryEn}
+                    </p>
+                  </div>
+
+                  <div className="pt-4 border-t space-y-2.5" style={{ borderColor: 'var(--hdba-border)' }}>
+                    {srv.doctors.map((doc) => (
+                      <div
+                        key={doc.name}
+                        className="flex flex-wrap items-baseline justify-between gap-2 text-sm py-1"
+                      >
+                        <div className="min-w-0">
+                          <span className="font-semibold">{doc.name}</span>
+                          {(isFr ? doc.note : doc.noteEn) && (
+                            <span className="block text-xs" style={{ color: 'var(--hdba-muted)' }}>
+                              {isFr ? doc.note : doc.noteEn}
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-right">
+                          <span className="text-xs font-medium tabular-nums block" style={{ color: 'var(--hdba-primary)' }}>
+                            {(isFr ? doc.days : doc.daysEn).join(' · ')}
+                          </span>
+                          {doc.phone && (
+                            <a
+                              href={`tel:+237${doc.phone.replace(/\s+/g, '')}`}
+                              className="text-xs tabular-nums hover:underline"
+                              style={{ color: 'var(--hdba-muted)' }}
+                            >
+                              {doc.phone}
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </motion.article>
             ))}
