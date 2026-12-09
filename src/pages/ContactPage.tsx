@@ -1,13 +1,43 @@
+import { useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
 import { Phone, Mail, MapPin, MessageCircle } from 'lucide-react';
-import { EMERGENCY_DOCTORS, HDBA_INSTITUTION } from '../data/hdbaData';
+import { EMERGENCY_DOCTORS, HDBA_IMAGES, HDBA_INSTITUTION } from '../data/hdbaData';
 import { HospitalMap } from '../components/HospitalMap';
 import { AppointmentForm } from '../components/AppointmentForm';
+import { SafeImage } from '../components/SafeImage';
+import { TiltCard } from '../components/TiltCard';
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export function ContactPage() {
   const { t, i18n } = useTranslation();
   const isFr = i18n.language !== 'en';
+  const pageRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const groups = pageRef.current?.querySelectorAll('[data-reveal-group]') ?? [];
+      groups.forEach((group) => {
+        const items = group.querySelectorAll('[data-reveal-item]');
+        if (!items.length) return;
+        gsap.from(items, {
+          y: 22,
+          opacity: 0,
+          duration: 0.55,
+          stagger: 0.08,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: group, start: 'top 86%', once: true },
+        });
+      });
+    },
+    { scope: pageRef }
+  );
 
   const landmarks = isFr
     ? [
@@ -22,7 +52,7 @@ export function ContactPage() {
       ];
 
   return (
-    <div className="py-10 md:py-14 space-y-14">
+    <div ref={pageRef} className="py-10 md:py-14 space-y-14">
       <Helmet>
         <title>
           {isFr ? 'Contact & Accès — Hôpital de District de Biyem-Assi' : 'Contact & Directions — HDBA'}
@@ -40,12 +70,12 @@ export function ContactPage() {
         </p>
       </section>
 
-      <section id="carte" className="max-w-[1240px] mx-auto px-3 sm:px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-7 min-w-0">
+      <section id="carte" data-reveal-group className="max-w-[1240px] mx-auto px-3 sm:px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div data-reveal-item className="lg:col-span-7 min-w-0">
           <HospitalMap />
         </div>
 
-        <div className="lg:col-span-5 space-y-5 min-w-0">
+        <div data-reveal-item className="lg:col-span-5 space-y-5 min-w-0">
           <div className="p-6 rounded-[24px] hdba-surface space-y-4">
             <h2 className="font-display text-xl font-semibold">
               {isFr ? 'Coordonnées & Permanence' : 'Coordinates & Desk'}
@@ -92,16 +122,31 @@ export function ContactPage() {
               ))}
             </ul>
           </div>
+
+          <TiltCard className="rounded-[24px] hdba-surface overflow-hidden">
+            <div className="p-4 space-y-2">
+              <p className="text-xs font-semibold" style={{ color: 'var(--hdba-primary)' }}>
+                {isFr ? 'Plan officiel affiché à l’entrée' : 'Official campus directory board'}
+              </p>
+              <div className="aspect-[4/3] rounded-[16px] overflow-hidden">
+                <SafeImage
+                  src={HDBA_IMAGES.campusPlan}
+                  alt={isFr ? 'Plan de l’Hôpital de District de Biyem-Assi' : 'Biyem-Assi District Hospital campus map'}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+          </TiltCard>
         </div>
       </section>
 
-      <section className="max-w-[1240px] mx-auto px-3 sm:px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        <div className="lg:col-span-7 space-y-4 min-w-0">
+      <section data-reveal-group className="max-w-[1240px] mx-auto px-3 sm:px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div data-reveal-item className="lg:col-span-7 space-y-4 min-w-0">
           <h2 className="type-h2 font-display font-semibold">{t('appointment.title')}</h2>
           <AppointmentForm />
         </div>
 
-        <div className="lg:col-span-5 space-y-4 min-w-0">
+        <div data-reveal-item className="lg:col-span-5 space-y-4 min-w-0">
           <h2 className="font-display text-2xl font-semibold" style={{ color: 'var(--hdba-emergency)' }}>
             {t('team.emergencyRosterTitle')}
           </h2>

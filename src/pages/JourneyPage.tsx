@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -12,11 +15,36 @@ import {
 } from '../data/hdbaData';
 import { MedicalMicroAnim } from '../components/MedicalMicroAnim';
 import { SafeImage } from '../components/SafeImage';
+import { TiltCard } from '../components/TiltCard';
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export function JourneyPage() {
   const { t, i18n } = useTranslation();
   const isFr = i18n.language !== 'en';
   const [openFaq, setOpenFaq] = useState<string>('horaires');
+  const pageRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const groups = pageRef.current?.querySelectorAll('[data-reveal-group]') ?? [];
+      groups.forEach((group) => {
+        const items = group.querySelectorAll('[data-reveal-item]');
+        if (!items.length) return;
+        gsap.from(items, {
+          y: 22,
+          opacity: 0,
+          duration: 0.55,
+          stagger: 0.08,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: group, start: 'top 86%', once: true },
+        });
+      });
+    },
+    { scope: pageRef }
+  );
 
   const faqs = [
     {
@@ -50,7 +78,7 @@ export function JourneyPage() {
   ];
 
   return (
-    <div className="py-8 md:py-14 space-y-12 md:space-y-14">
+    <div ref={pageRef} className="py-8 md:py-14 space-y-12 md:space-y-14">
       <Helmet>
         <title>
           {isFr ? 'Parcours Patient & Infos Pratiques — HDBA Yaoundé' : 'Patient Guide & Practical Info — HDBA'}
@@ -69,21 +97,23 @@ export function JourneyPage() {
           </p>
         </div>
         <div className="lg:col-span-5">
-          <div className="aspect-[16/10] rounded-[24px] overflow-hidden hdba-surface">
+          <TiltCard className="aspect-[16/10] rounded-[24px] overflow-hidden hdba-surface">
             <SafeImage
-              src={HDBA_IMAGES.labDiagnostics}
-              alt={isFr ? 'Laboratoire d’analyses et banque de sang HDBA' : 'HDBA clinical laboratory and blood bank'}
+              src={HDBA_IMAGES.receptionDesk}
+              alt={isFr ? 'Accueil, Renseignements et orientation des patients HDBA' : 'HDBA patient reception and orientation desk'}
               className="w-full h-full object-cover"
             />
-          </div>
+          </TiltCard>
         </div>
       </section>
 
       {/* Detailed 5 Steps */}
-      <section className="max-w-[1240px] mx-auto px-3 sm:px-4 md:px-8 space-y-5">
+      <section data-reveal-group className="max-w-[1240px] mx-auto px-3 sm:px-4 md:px-8 space-y-5">
         {PATIENT_JOURNEY_STEPS.map((step) => (
-          <article
+          <motion.article
             key={step.id}
+            data-reveal-item
+            whileHover={{ y: -3 }}
             className="p-5 sm:p-6 md:p-8 rounded-[24px] hdba-surface grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6 items-start"
           >
             <div className="md:col-span-4 flex items-center gap-3.5 min-w-0">
@@ -113,7 +143,7 @@ export function JourneyPage() {
                 ))}
               </ul>
             </div>
-          </article>
+          </motion.article>
         ))}
       </section>
 

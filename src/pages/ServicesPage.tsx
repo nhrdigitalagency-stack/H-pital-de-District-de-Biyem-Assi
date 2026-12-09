@@ -1,6 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useGSAP } from '@gsap/react';
 import { motion } from 'motion/react';
 import { Search, Phone, Clock } from 'lucide-react';
 import {
@@ -14,12 +17,50 @@ import {
 import { EcgDivider } from '../components/EcgDivider';
 import { SafeImage } from '../components/SafeImage';
 import { OfficialScansGallery } from '../components/OfficialScansGallery';
+import { TiltCard } from '../components/TiltCard';
+
+gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export function ServicesPage() {
   const { t, i18n } = useTranslation();
   const isFr = i18n.language !== 'en';
   const [category, setCategory] = useState<'all' | ServiceCategory>('all');
   const [query, setQuery] = useState('');
+  const pageRef = useRef<HTMLDivElement>(null);
+
+  const todayWeekday = useMemo(() => {
+    try {
+      return new Intl.DateTimeFormat('fr-CM', {
+        timeZone: 'Africa/Douala',
+        weekday: 'long',
+      })
+        .format(new Date())
+        .toLowerCase();
+    } catch {
+      return '';
+    }
+  }, []);
+
+  useGSAP(
+    () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const groups = pageRef.current?.querySelectorAll('[data-reveal-group]') ?? [];
+      groups.forEach((group) => {
+        const items = group.querySelectorAll('[data-reveal-item]');
+        if (!items.length) return;
+        gsap.from(items, {
+          y: 20,
+          opacity: 0,
+          duration: 0.55,
+          stagger: 0.06,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: { trigger: group, start: 'top 86%', once: true },
+        });
+      });
+    },
+    { scope: pageRef }
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -62,7 +103,7 @@ export function ServicesPage() {
   };
 
   return (
-    <div className="py-8 md:py-14 space-y-12 md:space-y-14">
+    <div ref={pageRef} className="py-8 md:py-14 space-y-12 md:space-y-14">
       <Helmet>
         <title>
           {isFr ? 'Services & Consultations Spécialisées — HDBA Yaoundé' : 'Services & Specialist Schedules — HDBA'}
@@ -85,13 +126,13 @@ export function ServicesPage() {
             </p>
           </div>
           <div className="lg:col-span-5">
-            <div className="aspect-[16/10] rounded-[24px] overflow-hidden hdba-surface">
+            <TiltCard className="aspect-[16/10] rounded-[24px] overflow-hidden hdba-surface">
               <SafeImage
                 src={HDBA_IMAGES.cardiologyEcho}
-                alt={isFr ? 'Plateau d’explorations cardiologiques et échographie HDBA' : 'HDBA cardiology and ultrasound suite'}
+                alt={isFr ? 'Explorations fonctionnelles et hospitalisations HDBA' : 'HDBA functional explorations and unit'}
                 className="w-full h-full object-cover"
               />
-            </div>
+            </TiltCard>
           </div>
         </div>
 
@@ -277,17 +318,34 @@ export function ServicesPage() {
               </tr>
             </thead>
             <tbody className="divide-y" style={{ borderColor: 'var(--hdba-border)' }}>
-              {CARDIOLOGY_SCHEDULE.map((row) => (
-                <tr key={row.dayFr} style={{ borderColor: 'var(--hdba-border)' }}>
-                  <td className="py-3.5 px-5 font-semibold whitespace-nowrap">
-                    {isFr ? row.dayFr : row.dayEn}
-                  </td>
-                  <td className="py-3.5 px-5">{row.consultationDoctors.join(' · ')}</td>
-                  <td className="py-3.5 px-5 font-medium" style={{ color: 'var(--hdba-primary)' }}>
-                    {row.echoDoctor}
-                  </td>
-                </tr>
-              ))}
+              {CARDIOLOGY_SCHEDULE.map((row) => {
+                const isToday = row.dayFr.toLowerCase() === todayWeekday;
+                return (
+                  <tr
+                    key={row.dayFr}
+                    style={{
+                      borderColor: 'var(--hdba-border)',
+                      backgroundColor: isToday ? 'rgba(14, 107, 92, 0.08)' : undefined,
+                    }}
+                  >
+                    <td className="py-3.5 px-5 font-semibold whitespace-nowrap">
+                      <span>{isFr ? row.dayFr : row.dayEn}</span>
+                      {isToday && (
+                        <span
+                          className="ml-2 inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold text-white"
+                          style={{ backgroundColor: 'var(--hdba-primary)' }}
+                        >
+                          {isFr ? 'Aujourd’hui' : 'Today'}
+                        </span>
+                      )}
+                    </td>
+                    <td className="py-3.5 px-5">{row.consultationDoctors.join(' · ')}</td>
+                    <td className="py-3.5 px-5 font-medium" style={{ color: 'var(--hdba-primary)' }}>
+                      {row.echoDoctor}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -306,10 +364,12 @@ export function ServicesPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div data-reveal-group className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {MEDICINE_CONTACTS.map((doc) => (
-            <div
+            <motion.div
               key={doc.name}
+              data-reveal-item
+              whileHover={{ y: -3 }}
               className="p-4 rounded-[18px] hdba-surface flex flex-col justify-between gap-2 min-w-0"
             >
               <div>
@@ -326,7 +386,7 @@ export function ServicesPage() {
                 <Phone className="w-3.5 h-3.5" />
                 {doc.phone}
               </a>
-            </div>
+            </motion.div>
           ))}
         </div>
       </section>

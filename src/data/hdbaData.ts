@@ -104,14 +104,154 @@ export interface NewsItem {
   contentEn: string;
 }
 
+export type GalleryCategory = 'campus' | 'equipe' | 'campagnes' | 'services';
+
+export interface GalleryPhoto {
+  id: string;
+  src: string;
+  category: GalleryCategory;
+  titleFr: string;
+  titleEn: string;
+  captionFr: string;
+  captionEn: string;
+}
+
 export const HDBA_IMAGES = {
-  heroHospital: '/src/assets/images/hero_hdba_hospital_1796722783842.jpg',
-  emergencyBay: '/src/assets/images/service_emergency_bay_1796722783317.jpg',
-  cardiologyEcho: '/src/assets/images/service_cardiology_echo_1796722785854.jpg',
-  maternalCare: '/src/assets/images/service_maternal_care_1796722784766.jpg',
-  labDiagnostics: '/src/assets/images/service_lab_diagnostics_1796722785811.jpg',
-  publicCampaign: '/src/assets/images/news_public_campaign_1796722786217.jpg',
+  heroHospital: '/src/assets/images/hdba_hero_facade.jpg',
+  heroSlides: [
+    '/src/assets/images/hdba_hero_facade.jpg',
+    '/src/assets/images/hdba_courtyard.jpg',
+    '/src/assets/images/hdba_medicine_unit.jpg',
+    '/src/assets/images/hdba_maternity_unit.jpg',
+  ],
+  emergencyBay: '/src/assets/images/hdba_emergency_team.jpg',
+  cardiologyEcho: '/src/assets/images/hdba_cardiology_explorations.jpg',
+  maternalCare: '/src/assets/images/hdba_maternity_unit.jpg',
+  maternalOutreach: '/src/assets/images/hdba_maternal_outreach.jpg',
+  labDiagnostics: '/src/assets/images/hdba_courtyard.jpg',
+  receptionDesk: '/src/assets/images/hdba_reception_desk.jpg',
+  publicCampaign: '/src/assets/images/hdba_public_campaign.jpg',
+  outreachTents: '/src/assets/images/hdba_outreach_tents.jpg',
+  campaignAvc: '/src/assets/images/hdba_campaign_avc.jpg',
+  campaignOctobreRose: '/src/assets/images/hdba_campaign_octobre_rose.jpg',
+  campusPlan: '/src/assets/images/hdba_campus_plan.jpg',
+  waitingHall: '/src/assets/images/hdba_waiting_hall.jpg',
+  consultationOffice: '/src/assets/images/hdba_consultation_office.jpg',
+  medicalBriefing: '/src/assets/images/hdba_medical_briefing.jpg',
+  courtyardWide: '/src/assets/images/hdba_courtyard_wide.jpg',
+  staffOutreach: '/src/assets/images/hdba_staff_outreach.jpg',
 };
+
+export const HOSPITAL_GALLERY_ITEMS: GalleryPhoto[] = [
+  {
+    id: 'facade-principale',
+    src: HDBA_IMAGES.heroHospital,
+    category: 'campus',
+    titleFr: 'Entrée principale de l’HDBA',
+    titleEn: 'HDBA Main Entrance',
+    captionFr: 'Vue aérienne du portail officiel de l’Hôpital de District de Biyem-Assi à Yaoundé VI.',
+    captionEn: 'Aerial view of the official Biyem-Assi District Hospital gate in Yaoundé VI.',
+  },
+  {
+    id: 'cour-interieure',
+    src: HDBA_IMAGES.labDiagnostics,
+    category: 'campus',
+    titleFr: 'Cour intérieure & allées de soins',
+    titleEn: 'Inner Courtyard & Clinical Wings',
+    captionFr: 'Espaces verts entretenus et accès couvert vers les pavillons de consultations.',
+    captionEn: 'Landscaped courtyard and covered walkways leading to consultation wings.',
+  },
+  {
+    id: 'pavillon-medecine',
+    src: '/src/assets/images/hdba_medicine_unit.jpg',
+    category: 'services',
+    titleFr: 'Bâtiment Médecine / Medical Unit',
+    titleEn: 'Medicine / Medical Unit Wing',
+    captionFr: 'Façade du secteur Médecine accueillant les consultations spécialisées et campagnes.',
+    captionEn: 'Medicine sector building hosting specialist consultations and health drives.',
+  },
+  {
+    id: 'maternite-hdba',
+    src: HDBA_IMAGES.maternalCare,
+    category: 'services',
+    titleFr: 'Pavillon Maternité & Obstétrique',
+    titleEn: 'Maternity & Obstetric Unit',
+    captionFr: 'Unité dédiée aux consultations prénatales, accouchements sécurisés et suivi néonatal.',
+    captionEn: 'Dedicated unit for antenatal care, safe deliveries, and neonatal follow-up.',
+  },
+  {
+    id: 'explorations-fonctionnelles',
+    src: HDBA_IMAGES.cardiologyEcho,
+    category: 'services',
+    titleFr: 'Explorations Fonctionnelles & Haut Standing',
+    titleEn: 'Functional Explorations & Inpatient Wing',
+    captionFr: 'Pôle d’explorations cardiologiques (ECG, MAPA, Holter, Écho) et hospitalisations.',
+    captionEn: 'Cardiac diagnostics hub (ECG, ABPM, Holter, Echo) and inpatient rooms.',
+  },
+  {
+    id: 'staff-medical',
+    src: HDBA_IMAGES.emergencyBay,
+    category: 'equipe',
+    titleFr: 'Staff matinal de l’équipe médicale',
+    titleEn: 'Morning Medical Team Briefing',
+    captionFr: 'Transmission clinique quotidienne des médecins, internes et équipes soignantes.',
+    captionEn: 'Daily clinical handover by physicians, residents, and nursing teams.',
+  },
+  {
+    id: 'equipe-garde',
+    src: HDBA_IMAGES.medicalBriefing,
+    category: 'equipe',
+    titleFr: 'Concertation pluridisciplinaire',
+    titleEn: 'Multidisciplinary Clinical Rounds',
+    captionFr: 'Coordination des rondes et de la permanence des soins entre spécialistes et généralistes.',
+    captionEn: 'Coordination of ward rounds and on-call continuity across hospital units.',
+  },
+  {
+    id: 'sensibilisation-tentes',
+    src: HDBA_IMAGES.publicCampaign,
+    category: 'campagnes',
+    titleFr: 'Campagne de dépistage & sensibilisation',
+    titleEn: 'Screening & Health Awareness Drive',
+    captionFr: 'Mobilisation des infirmières et partenaires de santé auprès des usagers de Yaoundé VI.',
+    captionEn: 'Nurses and health partners engaging families and visitors in Yaoundé VI.',
+  },
+  {
+    id: 'mere-enfant-session',
+    src: HDBA_IMAGES.maternalOutreach,
+    category: 'campagnes',
+    titleFr: 'Éducation sanitaire Mère-Enfant',
+    titleEn: 'Maternal & Child Health Session',
+    captionFr: 'Séances d’accompagnement destinées aux mamans et nourrissons dans la cour de l’hôpital.',
+    captionEn: 'Guidance and education sessions for mothers and infants in the hospital courtyard.',
+  },
+  {
+    id: 'campagne-avc',
+    src: HDBA_IMAGES.campaignAvc,
+    category: 'campagnes',
+    titleFr: 'Journée Mondiale de l’AVC à l’HDBA',
+    titleEn: 'World Stroke Day at HDBA',
+    captionFr: 'Dépistage gratuit de l’hypertension artérielle et sensibilisation aux risques cardiovasculaires.',
+    captionEn: 'Free blood pressure screening and cardiovascular risk awareness campaign.',
+  },
+  {
+    id: 'octobre-rose',
+    src: HDBA_IMAGES.campaignOctobreRose,
+    category: 'campagnes',
+    titleFr: 'Octobre Rose — Dépistage gratuit',
+    titleEn: 'Pink October — Free Cancer Screening',
+    captionFr: 'Dépistage gratuit du cancer du sein et du col de l’utérus au District de Biyem-Assi.',
+    captionEn: 'Free breast and cervical cancer screening at Biyem-Assi District Hospital.',
+  },
+  {
+    id: 'plan-orientation',
+    src: HDBA_IMAGES.campusPlan,
+    category: 'campus',
+    titleFr: 'Plan officiel d’orientation du site',
+    titleEn: 'Official Hospital Campus Directory',
+    captionFr: 'Panneau d’orientation des services : Urgences, Maternité, Pédiatrie, Chirurgie et Médecine.',
+    captionEn: 'Campus map guiding visitors to Emergency, Maternity, Pediatrics, Surgery, and Medicine.',
+  },
+];
 
 export const HDBA_INSTITUTION = {
   shortName: 'HDBA',

@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
-import { Menu, X, Phone, MessageCircle, MapPin, ShieldAlert } from 'lucide-react';
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useSpring } from 'motion/react';
+import { Menu, X, Phone, MessageCircle, MapPin, ShieldAlert, ArrowUp } from 'lucide-react';
 import { HDBA_INSTITUTION } from '../data/hdbaData';
 import { EmergencyDrawer } from './EmergencyDrawer';
 
@@ -20,8 +20,13 @@ export function Layout({ children }: LayoutProps) {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [emergencyOpen, setEmergencyOpen] = useState(false);
-  const { scrollYProgress } = useScroll();
+  const [showScrollTop, setShowScrollTop] = useState(false);
+  const { scrollY, scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
+
+  useMotionValueEvent(scrollY, 'change', (latest) => {
+    setShowScrollTop(latest > 380);
+  });
 
   const isFr = i18n.language !== 'en';
 
@@ -105,18 +110,27 @@ export function Layout({ children }: LayoutProps) {
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `whitespace-nowrap shrink-0 py-1 transition-colors border-b-2 ${
-                    isActive
-                      ? 'font-semibold'
-                      : 'border-transparent hover:opacity-80'
+                  `relative whitespace-nowrap shrink-0 py-1.5 transition-colors ${
+                    isActive ? 'font-semibold' : 'hover:opacity-80'
                   }`
                 }
                 style={({ isActive }) => ({
                   color: isActive ? 'var(--hdba-primary)' : 'var(--hdba-ink)',
-                  borderColor: isActive ? 'var(--hdba-primary)' : 'transparent',
                 })}
               >
-                {item.label}
+                {({ isActive }) => (
+                  <>
+                    <span>{item.label}</span>
+                    {isActive && (
+                      <motion.span
+                        layoutId="headerNavIndicator"
+                        transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                        className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full"
+                        style={{ backgroundColor: 'var(--hdba-primary)' }}
+                      />
+                    )}
+                  </>
+                )}
               </NavLink>
             ))}
           </nav>
@@ -132,15 +146,21 @@ export function Layout({ children }: LayoutProps) {
               {isFr ? 'EN' : 'FR'}
             </button>
 
-            <button
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.96 }}
               type="button"
               onClick={() => setEmergencyOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-[14px] text-xs md:text-sm font-semibold text-white whitespace-nowrap shrink-0 cursor-pointer transition-transform active:scale-[0.98]"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-[14px] text-xs md:text-sm font-semibold text-white whitespace-nowrap shrink-0 cursor-pointer"
               style={{ backgroundColor: 'var(--hdba-emergency)' }}
             >
+              <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
+              </span>
               <ShieldAlert className="w-4 h-4 shrink-0" />
               <span>{t('nav.emergencyBtn')}</span>
-            </button>
+            </motion.button>
 
             <button
               type="button"
@@ -326,6 +346,25 @@ export function Layout({ children }: LayoutProps) {
       </footer>
 
       <EmergencyDrawer open={emergencyOpen} onClose={() => setEmergencyOpen(false)} />
+
+      <AnimatePresence>
+        {showScrollTop && (
+          <motion.button
+            type="button"
+            initial={{ opacity: 0, scale: 0.8, y: 16 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.8, y: 16 }}
+            whileHover={{ scale: 1.08 }}
+            whileTap={{ scale: 0.94 }}
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            aria-label={isFr ? 'Haut de page' : 'Back to top'}
+            className="fixed bottom-5 right-5 z-40 w-11 h-11 rounded-full text-white shadow-lg flex items-center justify-center cursor-pointer"
+            style={{ backgroundColor: 'var(--hdba-primary)' }}
+          >
+            <ArrowUp className="w-5 h-5" />
+          </motion.button>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
